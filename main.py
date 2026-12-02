@@ -1,5 +1,6 @@
 from flask import Flask, request, render_template
 import random # ランダムデータ作成のためのライブラリ
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -87,6 +88,60 @@ def janken_play():
                            is_win=is_win
                            )
 
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占い結果表示画面（仮実装）
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    birthday_str = request.form.get("birthday", "").strip()
+
+    # 5段階のメッセージ定義
+    messages = {
+        5: "最高の一日になりそう！思い切った行動が吉を呼びます。",
+        4: "とても良い運気です。周りの人との協力が成功のカギ。",
+        3: "穏やかで安定した一日。焦らずマイペースに進みましょう。",
+        2: "少し慎重さが求められる日。忘れ物や確認ミスに注意。",
+        1: "無理は禁物の一日。ゆっくり休んでエネルギーを蓄えましょう。"
+    }
+
+    # バリデーション（名前未入力、生年月日未入力、日付変換エラー）
+    is_valid = True
+    birth_int = 0
+
+    if not name or not birthday_str:
+        is_valid = False
+    else:
+        try:
+            birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+            birth_int = int(birth_date.strftime("%Y%m%d"))
+        except ValueError:
+            is_valid = False
+
+    if not is_valid:
+        rank = 1
+        message = "入力不備で占えませんでした"
+        display_name = name if name else "ゲスト"
+    else:
+        today_int = int(datetime.now().strftime("%Y%m%d"))
+        results_table = [5, 1, 3, 2, 4]
+        
+        diff = abs(today_int - birth_int)
+        index = (diff * len(name)) % 5
+        rank = results_table[index]
+        message = messages[rank]
+        display_name = name
+
+    return render_template(
+        'uranai_play.html',
+        name=display_name,
+        rank=rank,
+        message=message
+    )
 if __name__ == '__main__':
     # portは適宜書き換えてください
     app.run(host="127.0.0.1", port=8888, debug=True)
