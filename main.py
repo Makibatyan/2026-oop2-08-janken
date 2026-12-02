@@ -50,6 +50,9 @@ def janken_play():
         # 接待モードOFF：リストの中からランダムに選ぶ
         cpu = random.choice(["rock", "scissor", "paper"])
 
+    # 勝利判定用のフラグ（初期値はFalse）
+    is_win = False
+
     # じゃんけん処理
     if hand == cpu:
         result_message = "あいこ"
@@ -57,16 +60,19 @@ def janken_play():
         if hand == "rock":
             if cpu == "scissor":
                 result_message = "{}の勝ち".format(name)
+                is_win = True  # 勝利時はTrue
             else:
                 result_message = "{}の負け".format(name)
         elif hand == "scissor":
             if cpu == "paper":
                 result_message = "{}の勝ち".format(name)
+                is_win = True  # 勝利時はTrue
             else:
                 result_message = "{}の負け".format(name)
         elif hand == "paper":
             if cpu == "rock":
                 result_message = "{}の勝ち".format(name)
+                is_win = True  # 勝利時はTrue
             else:
                 result_message = "{}の負け".format(name)
         else:
@@ -77,7 +83,9 @@ def janken_play():
                            result_message=result_message,
                            name=name,
                            hand=hand,
-                           cpu=cpu)
+                           cpu=cpu,
+                           is_win=is_win
+                           )
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
