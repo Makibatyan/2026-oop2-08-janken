@@ -1,5 +1,6 @@
 from flask import Flask, request, render_template
 import random # ランダムデータ作成のためのライブラリ
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -86,6 +87,18 @@ def janken_play():
                            cpu=cpu,
                            is_win=is_win
                            )
+
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占い結果表示画面（仮実装）
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    return render_template('uranai_play.html', name=name, rank=1, message="テスト表示です")
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
